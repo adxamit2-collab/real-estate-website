@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NestFinder — Find Your Next Home</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--navy:#0f2a43;--teal:#0e9594;--bg:#f4f7f9;--muted:#5b6b7a}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:#16232e}
+  header{background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:16px 6%;position:sticky;top:0;z-index:10}
+  .logo{font-size:23px;font-weight:800}.logo span{color:var(--teal)}
+  nav a{color:#dbe7ef;text-decoration:none;margin-left:24px;font-size:14px}
+  .hero{background:linear-gradient(120deg,var(--navy),#17557f);color:#fff;padding:76px 6% 60px;text-align:center}
+  .hero h1{font-size:clamp(32px,5vw,50px)}
+  .hero p{color:#c6d9e5;margin:14px auto 30px;max-width:520px;line-height:1.6}
+  .filters{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .filters select,.filters button{padding:13px 18px;border:none;border-radius:8px;font-size:15px}
+  .filters button{background:var(--teal);color:#fff;font-weight:700;cursor:pointer}
+  section{padding:56px 6%}
+  h2{font-size:30px;margin-bottom:6px}
+  .sub{color:var(--muted);margin-bottom:30px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+  .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(15,42,67,.08)}
+  .card img{width:100%;height:190px;object-fit:cover;display:block}
+  .card .body{padding:18px}
+  .price{color:var(--teal);font-size:22px;font-weight:800}
+  .card h3{margin:6px 0;font-size:18px}
+  .meta{color:var(--muted);font-size:14px;display:flex;gap:16px;margin-top:8px}
+  .tag{display:inline-block;background:#e3f2f2;color:#0b6e6d;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:8px}
+  #empty{display:none;color:var(--muted);text-align:center;padding:30px}
+  footer{background:var(--navy);color:#bcd0de;text-align:center;padding:30px 20px;font-size:14px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Nest<span>Finder</span></div>
+  <nav><a href="#listings">Listings</a><a href="#contact">Contact</a></nav>
+</header>
+
+<div class="hero">
+  <h1>Find a home you'll love</h1>
+  <p>Browse verified apartments and houses for rent and sale across the city — filter by area and budget in seconds.</p>
+  <div class="filters">
+    <select id="area"><option value="all">All Areas</option><option>Dhanmondi</option><option>Uttara</option><option>Mirpur</option><option>Banani</option></select>
+    <select id="type"><option value="all">Rent or Buy</option><option value="rent">For Rent</option><option value="sale">For Sale</option></select>
+    <select id="budget"><option value="999999999">Any Budget</option><option value="30000">Up to ৳30,000 /mo</option><option value="60000">Up to ৳60,000 /mo</option><option value="9000000">Up to ৳90 lakh</option><option value="20000000">Up to ৳2 crore</option></select>
+    <button onclick="applyFilters()">Search</button>
+  </div>
+</div>
+
+<section id="listings">
+  <h2>Featured Listings</h2>
+  <p class="sub" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <p id="empty">No homes match those filters. Try widening your budget or area.</p>
+</section>
+
+<footer id="contact">
+  NestFinder • Dhaka, Bangladesh • hello@nestfinder.example<br>
+  © 2026 NestFinder — Demo real estate website
+</footer>
+
+<script>
+  var homes=[
+    {t:'Sunny 3BHK Apartment',a:'Dhanmondi',type:'rent',p:45000,pl:'৳45,000 /month',bed:3,bath:2,sq:1450,img:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800'},
+    {t:'Family Flat near Lake',a:'Uttara',type:'rent',p:28000,pl:'৳28,000 /month',bed:3,bath:2,sq:1200,img:'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800'},
+    {t:'Modern Studio Apartment',a:'Mirpur',type:'rent',p:15000,pl:'৳15,000 /month',bed:1,bath:1,sq:550,img:'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=800'},
+    {t:'Luxury Penthouse',a:'Banani',type:'sale',p:18500000,pl:'৳1.85 crore',bed:4,bath:4,sq:3200,img:'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800'},
+    {t:'Bright 2BHK with Balcony',a:'Dhanmondi',type:'sale',p:8200000,pl:'৳82 lakh',bed:2,bath:2,sq:980,img:'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800'},
+    {t:'Quiet Residential Flat',a:'Uttara',type:'sale',p:6800000,pl:'৳68 lakh',bed:3,bath:2,sq:1150,img:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800'}
+  ];
+  function render(list){
+    var g=document.getElementById('grid'); g.innerHTML='';
+    list.forEach(function(h){
+      g.innerHTML+='<div class="card"><img src="'+h.img+'" alt="'+h.t+'"><div class="body"><span class="tag">'+(h.type==='rent'?'FOR RENT':'FOR SALE')+' • '+h.a+'</span><div class="price">'+h.pl+'</div><h3>'+h.t+'</h3><div class="meta"><span>🛏 '+h.bed+' Bed</span><span>🛁 '+h.bath+' Bath</span><span>📐 '+h.sq+' sqft</span></div></div></div>';
+    });
+    document.getElementById('count').textContent=list.length+' homes available';
+    document.getElementById('empty').style.display=list.length?'none':'block';
+  }
+  function applyFilters(){
+    var a=document.getElementById('area').value, t=document.getElementById('type').value, b=+document.getElementById('budget').value;
+    render(homes.filter(function(h){return (a==='all'||h.a===a)&&(t==='all'||h.type===t)&&h.p<=b;}));
+  }
+  render(homes);
+</script>
+</body>
+</html>
